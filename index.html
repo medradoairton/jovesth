@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jovesth — Arqueiro do Gamo Real</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #2D4A1E;
+    --forest-mid: #3D6329;
+    --forest-light: #5C8A3D;
+    --gold: #C8961E;
+    --gold-light: #E8B84B;
+    --gold-pale: #F5E6B8;
+    --parchment: #F2E8D0;
+    --parchment-dark: #E8D9B4;
+    --ink: #1A150A;
+    --ink-mid: #3B2E1A;
+    --ink-soft: #6B5840;
+    --blood: #8B2020;
+    --sky: #1E3A5F;
+    --sky-light: #2E5A8A;
+    --cream: #FAF4E6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: var(--forest);
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(93,138,61,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(200,150,30,0.08) 0%, transparent 50%);
+    min-height: 100vh;
+    padding: 24px 16px;
+    color: var(--ink);
+  }
+
+  .sheet {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--parchment);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    border-radius: 4px;
+    border: 2px solid var(--gold);
+    box-shadow:
+      0 0 0 6px var(--forest-mid),
+      0 0 0 8px var(--gold),
+      0 20px 60px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--forest);
+    background-image: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 60%, var(--forest) 100%);
+    padding: 28px 32px 24px;
+    position: relative;
+    border-bottom: 3px solid var(--gold);
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(200,150,30,0.03) 20px,
+      rgba(200,150,30,0.03) 21px
+    );
+  }
+  .header-inner { position: relative; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+  .char-name {
+    font-family: 'Cinzel', serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .char-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--parchment-dark);
+    letter-spacing: 0.12em;
+    margin-top: 4px;
+    opacity: 0.85;
+  }
+  .header-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .badge {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 4px 12px;
+    border-radius: 2px;
+    font-weight: 600;
+  }
+  .badge-level { background: var(--gold); color: var(--forest); }
+  .badge-deity { background: transparent; color: var(--gold-light); border: 1px solid var(--gold); opacity: 0.9; }
+
+  /* SECTION WRAPPER */
+  .body { padding: 24px 28px; display: grid; gap: 20px; }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--forest-mid);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--gold);
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+  }
+
+  /* ATRIBUTOS */
+  .attr-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .attr-card {
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 3px;
+    padding: 10px 6px 8px;
+    text-align: center;
+    position: relative;
+  }
+  .attr-card.key { border-color: var(--gold); background: var(--gold-pale); }
+  .attr-card .aname {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .attr-card .aval {
+    font-family: 'Cinzel', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .attr-card.key .aval { color: var(--forest-mid); }
+
+  /* COMBATE */
+  .combat-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; }
+  .combat-card {
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 3px;
+    padding: 10px 12px;
+  }
+  .combat-card.atk { border-left: 3px solid var(--blood); }
+  .combat-card.def { border-left: 3px solid var(--sky-light); }
+  .ccard-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .ccard-val {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .ccard-val.red { color: var(--blood); }
+  .ccard-val.blue { color: var(--sky); }
+  .ccard-sub {
+    font-family: 'Crimson Pro', serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--gold); margin-bottom: 0; }
+  .tab {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    padding: 8px 18px;
+    cursor: pointer;
+    color: var(--ink-soft);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--forest-mid); background: rgba(93,138,61,0.06); }
+  .tab.active {
+    color: var(--forest);
+    border-bottom-color: var(--forest-mid);
+    background: var(--gold-pale);
+  }
+  .tab-panel { display: none; padding: 14px 0 4px; }
+  .tab-panel.active { display: block; }
+
+  /* PERÍCIAS */
+  .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .skill-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 10px;
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 2px;
+    font-size: 14px;
+  }
+  .skill-row.key { background: var(--gold-pale); border-color: var(--gold); }
+  .skill-row .sk { color: var(--ink-mid); }
+  .skill-row.key .sk { color: var(--ink); font-weight: 600; }
+  .skill-row .sv { font-family: 'Cinzel', serif; font-size: 13px; font-weight: 600; color: var(--forest-mid); }
+  .skill-row .sv.dim { color: var(--ink-soft); font-weight: 400; }
+  .skill-note { font-size: 11px; color: var(--ink-soft); margin-top: 6px; font-style: italic; }
+
+  /* PODERES */
+  .powers-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .power-card {
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-left: 3px solid var(--parchment-dark);
+    border-radius: 2px;
+    padding: 8px 10px;
+  }
+  .power-card.active { background: #FFF8E8; border-left-color: var(--gold); border-color: #E8D090; }
+  .power-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+  .power-name { font-family: 'Cinzel', serif; font-size: 11px; font-weight: 600; color: var(--ink); }
+  .power-card.active .power-name { color: var(--forest); }
+  .pm-badge { background: var(--blood); color: #FAECE7; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 2px; font-family: 'Cinzel', serif; letter-spacing: 0.06em; }
+  .power-desc { font-size: 12px; color: var(--ink-soft); line-height: 1.4; }
+  .power-card.active .power-desc { color: var(--ink-mid); }
+
+  /* ITENS */
+  .items-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .item-card {
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 2px;
+    padding: 8px 10px;
+  }
+  .item-card.key { background: #EFF4FA; border-color: #A8C4E0; }
+  .item-name { font-family: 'Cinzel', serif; font-size: 11px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .item-card.key .item-name { color: var(--sky); }
+  .item-desc { font-size: 12px; color: var(--ink-soft); line-height: 1.3; }
+
+  /* AFINIDADES */
+  .aff-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .aff-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 2px;
+    padding: 5px 10px;
+    font-size: 13px;
+    color: var(--ink-mid);
+  }
+  .aff-chip .aff-val { font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700; color: var(--forest-mid); }
+  .divider-line { border: none; border-top: 1px solid var(--parchment-dark); margin: 10px 0; }
+  .special-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .special-badge {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 5px 12px;
+    border-radius: 2px;
+  }
+  .sp-green { background: var(--forest); color: var(--gold-light); }
+  .sp-gold { background: var(--gold); color: var(--forest); }
+
+  /* FOOTER */
+  .sheet-footer {
+    background: var(--forest);
+    border-top: 2px solid var(--gold);
+    padding: 10px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-text { font-family: 'Cinzel', serif; font-size: 10px; color: var(--gold-light); opacity: 0.7; letter-spacing: 0.1em; }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .sheet { box-shadow: none; border: 1px solid #ccc; }
+  }
+
+  @media (max-width: 600px) {
+    .attr-row { grid-template-columns: repeat(3, 1fr); }
+    .combat-grid { grid-template-columns: 1fr 1fr; }
+    .skills-grid, .powers-list, .items-grid { grid-template-columns: 1fr 1fr; }
+    .char-name { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-inner">
+      <div>
+        <div class="char-name">Jovesth</div>
+        <div class="char-title">Arqueiro do Gamo Real &nbsp;·&nbsp; Tormenta 20</div>
+      </div>
+      <div class="header-badges">
+        <div class="badge badge-level">Nível 7</div>
+        <div class="badge badge-deity">Allihanna</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- ATRIBUTOS -->
+    <div>
+      <div class="section-title">Atributos</div>
+      <div class="attr-row">
+        <div class="attr-card"><span class="aname">Força</span><span class="aval">+0</span></div>
+        <div class="attr-card key"><span class="aname">Destreza</span><span class="aval">+5</span></div>
+        <div class="attr-card"><span class="aname">Constituição</span><span class="aval">+0</span></div>
+        <div class="attr-card key"><span class="aname">Sabedoria</span><span class="aval">+5</span></div>
+        <div class="attr-card"><span class="aname">Inteligência</span><span class="aval">+0</span></div>
+        <div class="attr-card"><span class="aname">Carisma</span><span class="aval">+1</span></div>
+      </div>
+    </div>
+
+    <!-- COMBATE -->
+    <div>
+      <div class="section-title">Combate</div>
+      <div class="combat-grid">
+        <div class="combat-card atk">
+          <span class="ccard-label">Ataque — Arco Montado</span>
+          <div class="ccard-val red">+12 <span style="font-size:14px;font-weight:400;color:#8B5050">/ +10 duplo</span></div>
+          <div class="ccard-sub">Dano: 1d6+12 &nbsp;+&nbsp; 1d8 Marca da Presa &nbsp;·&nbsp; Crítico ×3, 19</div>
+        </div>
+        <div class="combat-card def">
+          <span class="ccard-label">Defesa</span>
+          <div class="ccard-val blue">21</div>
+          <div class="ccard-sub">Floresta/Sub: <strong>26</strong><br>Allihanna: <strong>23 / 29</strong></div>
+        </div>
+        <div class="combat-card">
+          <span class="ccard-label">Iniciativa</span>
+          <div class="ccard-val" style="color:var(--forest-mid)">+13</div>
+          <div class="ccard-sub">Fort/Von: +5/+5</div>
+        </div>
+        <div class="combat-card">
+          <span class="ccard-label">Reflexos</span>
+          <div class="ccard-val" style="color:var(--forest-mid)">+10</div>
+          <div class="ccard-sub">Fortitude: +5</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div>
+      <div class="tabs" id="tabRow">
+        <button class="tab active" data-tab="pericias">Perícias</button>
+        <button class="tab" data-tab="poderes">Poderes</button>
+        <button class="tab" data-tab="itens">Itens</button>
+        <button class="tab" data-tab="afins">Afinidades</button>
+      </div>
+
+      <!-- PERÍCIAS -->
+      <div class="tab-panel active" id="tab-pericias">
+        <div class="skills-grid">
+          <div class="skill-row key"><span class="sk">Cavalgar</span><span class="sv">+10</span></div>
+          <div class="skill-row key"><span class="sk">Pontaria</span><span class="sv">+12</span></div>
+          <div class="skill-row key"><span class="sk">Percepção</span><span class="sv">+12 / 17</span></div>
+          <div class="skill-row key"><span class="sk">Sobrevivência</span><span class="sv">+14 / 19</span></div>
+          <div class="skill-row key"><span class="sk">Furtividade</span><span class="sv">+7 / 12</span></div>
+          <div class="skill-row key"><span class="sk">Adestramento*</span><span class="sv">+15</span></div>
+          <div class="skill-row"><span class="sk">Acrobacia</span><span class="sv dim">+5 / 10</span></div>
+          <div class="skill-row"><span class="sk">Atletismo</span><span class="sv dim">+0 / 5</span></div>
+          <div class="skill-row"><span class="sk">Iniciativa</span><span class="sv dim">+13</span></div>
+          <div class="skill-row"><span class="sk">Fortitude</span><span class="sv dim">+5</span></div>
+          <div class="skill-row"><span class="sk">Reflexos</span><span class="sv dim">+10</span></div>
+          <div class="skill-row"><span class="sk">Vontade</span><span class="sv dim">+5</span></div>
+        </div>
+        <div class="skill-note">* Adestramento usa Sabedoria em vez de Carisma com animais &nbsp;·&nbsp; X / Y = bônus em Floresta/Subterrâneo</div>
+      </div>
+
+      <!-- PODERES -->
+      <div class="tab-panel" id="tab-poderes">
+        <div class="powers-list">
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Marca da Presa</span><span class="pm-badge">1 PM</span></div>
+            <div class="power-desc">+1d8 de dano contra o alvo analisado</div>
+          </div>
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Armadura de Allihanna</span><span class="pm-badge">1 PM</span></div>
+            <div class="power-desc">+2 na Defesa por uma cena (Def 23 / 29 em ambiente)</div>
+          </div>
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Companheiro Animal — Gamo Nv2</span></div>
+            <div class="power-desc">Deslocamento 12m + ação de movimento extra exclusiva p/ locomoção</div>
+          </div>
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Explorador (Floresta e Sub)</span></div>
+            <div class="power-desc">+Sabedoria (+5) na Defesa, Acrobacia, Atletismo, Furtividade, Percepção e Sobrevivência nesses ambientes</div>
+          </div>
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Ginete</span></div>
+            <div class="power-desc">Sem penalidade ao atirar montado; não cai da sela ao sofrer dano</div>
+          </div>
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Disparo Rápido</span></div>
+            <div class="power-desc">Atirar 2× com ação completa (−2 no ataque)</div>
+          </div>
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Disparo Preciso</span></div>
+            <div class="power-desc">Ignora penalidade de −5 para atirar em oponentes engajados corpo a corpo</div>
+          </div>
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Arqueiro</span></div>
+            <div class="power-desc">+Sabedoria (+5) nas rolagens de dano à distância</div>
+          </div>
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Ao Sabor do Destino</span></div>
+            <div class="power-desc">+2 Pontaria e +1 Defesa (passivo). Recusa itens mágicos (poções permitidas)</div>
+          </div>
+          <div class="power-card active">
+            <div class="power-top"><span class="power-name">Estilo de Disparo</span></div>
+            <div class="power-desc">Soma Destreza (+5) no dano com o arco</div>
+          </div>
+          <div class="power-card">
+            <div class="power-top"><span class="power-name">Amiga das Plantas</span><span class="pm-badge">1 PM</span></div>
+            <div class="power-desc">Lançar Controlar Plantas</div>
+          </div>
+          <div class="power-card">
+            <div class="power-top"><span class="power-name">Empatia Selvagem</span></div>
+            <div class="power-desc">Usa Sabedoria em testes de adestramento com animais</div>
+          </div>
+          <div class="power-card">
+            <div class="power-top"><span class="power-name">Rastreador</span></div>
+            <div class="power-desc">+2 Sobrevivência; move-se normalmente enquanto rastreia</div>
+          </div>
+          <div class="power-card">
+            <div class="power-top"><span class="power-name">Caminho do Explorador</span></div>
+            <div class="power-desc">Ignora terreno difícil em Floresta/Sub; CD para ser rastreado +10 nesses ambientes</div>
+          </div>
+          <div class="power-card">
+            <div class="power-top"><span class="power-name">Compreender os Ermos</span></div>
+            <div class="power-desc">+2 Sobrevivência; Adestramento pode usar Sabedoria em vez de Carisma</div>
+          </div>
+          <div class="power-card">
+            <div class="power-top"><span class="power-name">Amigo Especial (Origem)</span></div>
+            <div class="power-desc">+5 em Adestramento com animais</div>
+          </div>
+        </div>
+        <div class="skill-note" style="margin-top:8px;">Fundo amarelo = poderes de uso mais frequente em combate</div>
+      </div>
+
+      <!-- ITENS -->
+      <div class="tab-panel" id="tab-itens">
+        <div class="items-grid">
+          <div class="item-card">
+            <div class="item-name">Arco Montado Preciso</div>
+            <div class="item-desc">Aprimoramento Preciso — margem de ameaça crítico 19</div>
+          </div>
+          <div class="item-card">
+            <div class="item-name">Gibão de Quitina</div>
+            <div class="item-desc">Def base +5 &nbsp;·&nbsp; +2 em Percepção</div>
+          </div>
+          <div class="item-card">
+            <div class="item-name">Barda do Gamo</div>
+            <div class="item-desc">Armadura leve de montaria — bônus Iniciativa do Gamo +3</div>
+          </div>
+          <div class="item-card key">
+            <div class="item-name">Flechas Élficas ×29</div>
+            <div class="item-desc">+1 em Pontaria por flecha</div>
+          </div>
+          <div class="item-card key">
+            <div class="item-name">Bálsamo Restaurador ×6</div>
+            <div class="item-desc">2d8 de cura por dose</div>
+          </div>
+          <div class="item-card key">
+            <div class="item-name">Poção de Cura</div>
+            <div class="item-desc">2d8+2 de cura</div>
+          </div>
+          <div class="item-card key">
+            <div class="item-name">Poção de PM ×10</div>
+            <div class="item-desc">Recupera pontos de mana</div>
+          </div>
+          <div class="item-card">
+            <div class="item-name">Doses de Batráquio ×4</div>
+            <div class="item-desc">Veneno</div>
+          </div>
+          <div class="item-card">
+            <div class="item-name">Ovo de Lena</div>
+            <div class="item-desc">Item especial</div>
+          </div>
+          <div class="item-card">
+            <div class="item-name">Sela do Gamo</div>
+            <div class="item-desc">Equipamento de montaria</div>
+          </div>
+          <div class="item-card">
+            <div class="item-name">20 Flechas Comuns</div>
+            <div class="item-desc">Munição padrão</div>
+          </div>
+          <div class="item-card">
+            <div class="item-name">Equipamento Base</div>
+            <div class="item-desc">Corda, pederneira, lampião, mochila</div>
+          </div>
+        </div>
+        <div class="skill-note" style="margin-top:8px;">Azul = consumíveis e itens prioritários em sessão</div>
+      </div>
+
+      <!-- AFINIDADES -->
+      <div class="tab-panel" id="tab-afins">
+        <div class="aff-grid">
+          <div class="aff-chip">Lassance (Bosque) <span class="aff-val">+5</span></div>
+          <div class="aff-chip">Phylla (Oficina) <span class="aff-val">+1</span></div>
+          <div class="aff-chip">Nima (Taverna) <span class="aff-val">+1</span></div>
+          <div class="aff-chip">Tonhão (Churrascaria) <span class="aff-val">+2</span></div>
+          <div class="aff-chip">Unicórnio Viriliano (Bosque) <span class="aff-val">+1</span></div>
+        </div>
+        <hr class="divider-line">
+        <div class="special-row">
+          <div class="special-badge sp-green">Guilda — Filiado &amp; Palestras</div>
+          <div class="special-badge sp-gold">Pontos Divinos: +4</div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- end body -->
+
+  <div class="sheet-footer">
+    <span class="footer-text">Tormenta 20 &nbsp;·&nbsp; Jovesth</span>
+    <span class="footer-text">Nível 7 &nbsp;·&nbsp; Arqueiro do Gamo Real</span>
+  </div>
+
+</div><!-- end sheet -->
+
+<script>
+  document.getElementById('tabRow').addEventListener('click', function(e) {
+    const btn = e.target.closest('.tab');
+    if (!btn) return;
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + target).classList.add('active');
+  });
+</script>
+</body>
+</html>
